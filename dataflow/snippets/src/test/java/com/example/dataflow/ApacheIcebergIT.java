@@ -134,10 +134,11 @@ public class ApacheIcebergIT {
 
     Page<Blob> blobs = storage.list(bucketName);
     for (Blob blob : blobs.iterateAll()) {
-      if (blob.getName().startsWith(tablePath + "/data/") && blob.getSize() > 0) {
+      String name = blob.getName();
+      if (name.startsWith(tablePath + "/") && name.contains("/data/") && blob.getSize() > 0) {
         dataFolderHasFiles = true;
       }
-      if (blob.getName().startsWith(tablePath + "/metadata/") && blob.getSize() > 0) {
+      if (name.startsWith(tablePath + "/") && name.contains("/metadata/") && blob.getSize() > 0) {
         metadataFolderHasFiles = true;
       }
     }
@@ -153,10 +154,11 @@ public class ApacheIcebergIT {
 
     Page<Blob> blobs = storage.list(bucketName);
     for (Blob blob : blobs.iterateAll()) {
-      if (blob.getName().startsWith(tablePath + "/data/") && blob.getSize() > 0) {
+      String name = blob.getName();
+      if (name.startsWith(tablePath + "/") && name.contains("/data/") && blob.getSize() > 0) {
         dataFolderHasFiles = true;
       }
-      if (blob.getName().startsWith(tablePath + "/metadata/") && blob.getSize() > 0) {
+      if (name.startsWith(tablePath + "/") && name.contains("/metadata/") && blob.getSize() > 0) {
         metadataFolderHasFiles = true;
       }
     }
@@ -274,7 +276,7 @@ public class ApacheIcebergIT {
               }
             });
     cdcThread.start();
-    for (int i = 0; i < 15; i++) {
+    for (int i = 0; i < 30; i++) {
       Thread.sleep(5000);
       if (hasDataAndMetadata(destinationTable) || cdcThreadException.get() != null) {
         break;

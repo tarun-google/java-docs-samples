@@ -17,9 +17,7 @@
 package com.example.dataflow;
 
 // [START dataflow_apache_iceberg_rest_catalog_streaming_write]
-import com.google.auth.oauth2.GoogleCredentials;
 import com.google.common.collect.ImmutableMap;
-import java.io.IOException;
 import java.util.Map;
 import org.apache.beam.sdk.Pipeline;
 import org.apache.beam.sdk.coders.RowCoder;
@@ -62,7 +60,7 @@ public class ApacheIcebergRestCatalogStreamingWrite {
 
     @Description("The URI for the REST catalog")
     @Validation.Required
-    @Default.String("https://biglake.googleapis.com/iceberg/v1beta/restcatalog")
+    @Default.String("https://biglake.googleapis.com/iceberg/v1/restcatalog")
     String getCatalogUri();
 
     void setCatalogUri(String value);
@@ -84,28 +82,20 @@ public class ApacheIcebergRestCatalogStreamingWrite {
    * The main entry point for the pipeline.
    *
    * @param args Command-line arguments
-   * @throws IOException If there is an issue with Google Credentials
    */
-  public static void main(String[] args) throws IOException {
+  public static void main(String[] args) {
     Options options = PipelineOptionsFactory.fromArgs(args).withValidation().as(Options.class);
     options.setStreaming(true);
 
-    // Note: The token expires in 1 hour. Users may need to re-run the pipeline.
-    // Future updates to Iceberg and the BigLake Metastore will support token refreshing.
     Map<String, String> catalogProps =
         ImmutableMap.<String, String>builder()
             .put("type", "rest")
             .put("uri", options.getCatalogUri())
             .put("warehouse", options.getWarehouse())
             .put("header.x-goog-user-project", options.getProject())
-            .put(
-                "header.Authorization",
-                "Bearer "
-                    + GoogleCredentials.getApplicationDefault()
-                        .createScoped("https://www.googleapis.com/auth/cloud-platform")
-                        .refreshAccessToken()
-                        .getTokenValue())
-            .put("rest-metrics-reporting-enabled", "false")
+            .put("rest.auth.type", "google")
+            .put("io-impl", "org.apache.iceberg.gcp.gcs.GCSFileIO")
+            .put("header.X-Iceberg-Access-Delegation", "vended-credentials")
             .build();
 
     Map<String, Object> icebergWriteConfig =
